@@ -81,11 +81,11 @@ foreach my $key (map { sort glob("$_/*.repo")} @keys)
 	    $repository_name =~ s/[\s\[\]]//g;
 	}
 
-	if ($line =~ /(.*)=(.*)/)
+	if ($line =~ /(.*)\s*=\s*(.*)/)
 	{
 	    $repository->{$1} = $2;
 	}
-	next unless $line =~ s/^gpgkey=//;
+	next unless $line =~ s/^gpgkey\s*=\s*//;
 
 	foreach my $url (split(/\s+/, $line))
 	{
