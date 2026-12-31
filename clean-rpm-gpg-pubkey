@@ -96,12 +96,13 @@ foreach my $key (map { sort glob("$_/*.repo")} @keys)
 	    }
 
 	    $parsing_gpgkey = 0;
-	    next unless $line =~ s/^gpgkey=//;
+	    next unless $line =~ s/^\s*gpgkey\s*=\s*//;
 	    $parsing_gpgkey = 1;
 	}
 
 	foreach my $url (split(/[\s,]+/, $line))
 	{
+	    next unless $url;
 	    die "gpgkey in $key is using an unsupported URL\n"
 		unless $url =~ m@^file:///@
 		|| $url =~ m@^https?://@;
