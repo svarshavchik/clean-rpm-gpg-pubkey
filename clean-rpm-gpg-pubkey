@@ -69,6 +69,8 @@ foreach my $key (map { sort glob("$_/*.repo")} @keys)
     my $repository = {};
     my $repository_name = "";
 
+    my $parsing_gpgkey=0;
+
     while (defined(my $line=<$fh>))
     {
 	chomp $line;
@@ -81,13 +83,24 @@ foreach my $key (map { sort glob("$_/*.repo")} @keys)
 	    $repository_name =~ s/[\s\[\]]//g;
 	}
 
-	if ($line =~ /(.*)=(.*)/)
-	{
-	    $repository->{$1} = $2;
-	}
-	next unless $line =~ s/^gpgkey=//;
+	next if $line =~ /^\s*[#;]/;
 
-	foreach my $url (split(/\s+/, $line))
+	if ($parsing_gpgkey && $line =~ /^\s/)
+	{
+	    # Fallthrough
+	}
+	else
+	{
+	    if ($line =~ /^\s*([^=\s][^=]*?)\s*=\s*(.*?)\s*$/) {
+		$repository->{$1} = $2;
+	    }
+
+	    $parsing_gpgkey = 0;
+	    next unless $line =~ s/^gpgkey=//;
+	    $parsing_gpgkey = 1;
+	}
+
+	foreach my $url (split(/[\s,]+/, $line))
 	{
 	    die "gpgkey in $key is using an unsupported URL\n"
 		unless $url =~ m@^file:///@
